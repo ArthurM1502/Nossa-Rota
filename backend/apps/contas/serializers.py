@@ -6,6 +6,8 @@ from rest_framework import serializers
 
 from .models import Perfil
 
+from common.validator import somente_digitos, validar_cnpj, validar_telefone
+
 
 Usuario = get_user_model()
 
@@ -21,11 +23,29 @@ class PerfilSerializer(serializers.ModelSerializer):
             'telefone',
             'cnpj',
         ]
-        read_only_fields = ['id']
+        read_only_fields = ['id', 'tipo']
+
+    def to_internal_value(self, data):
+        data = data.copy()
+        for campo in ('cnpj', 'telefone'):
+            if campo in data:
+                data[campo] = somente_digitos(str(data[campo]))
+        return super().to_internal_value(data)
+
+    def validate_cnpj(self, valor):
+        return validar_cnpj(valor)
+
+    def validate_telefone(self, valor):
+        return validar_telefone(valor)
+
+
+class PerfilCadastroSerializer(PerfilSerializer):
+        class Meta(PerfilSerializer.Meta):
+            read_only_fields = ['id']
 
 
 class CadastroSerializer(serializers.ModelSerializer):
-    perfil = PerfilSerializer()
+    perfil = PerfilCadastroSerializer()
     password = serializers.CharField(
         write_only=True,
         trim_whitespace=False,
