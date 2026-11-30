@@ -1,0 +1,70 @@
+from django.db.models import ProtectedError, Q
+from rest_framework import permissions, serializers, viewsets
+
+from common.pagination import PaginaPadrao
+from common.permissions import (
+    DonoOuSomenteLeitura,
+    PodePublicarAnuncio,
+    PodePublicarServico,
+    perfil_do_usuario,
+)
+
+from .models import Anuncio, Servico
+from .serializers import AnuncioSerializer, ServicoSerializer
+
+MENSAGEM_PROTEGIDO = (
+    'Este item tem pedidos em andamento e não pode ser apagado. '
+    'Desative-o com ativo=false.'
+)
+
+
+class AnuncioViewSet(viewsets.ModelViewSet):
+    serializer_class = AnuncioSerializer
+    pagination_class = PaginaPadrao
+    permission_classes = [
+        permissions.IsAuthenticated,
+        PodePublicarAnuncio,
+        DonoOuSomenteLeitura,
+    ]
+
+    def get_queryset(self):
+        perfil = perfil_do_usuario(self.request.user)
+        return (
+            Anuncio.objects.filter(Q(ativo=True) | Q(anunciante=perfil))
+            .select_related('anunciante', 'categoria', 'unidade')
+            .prefetch_related('modalidades_entrega')
+        )
+
+    def perform_create(self, serializer):
+        serializer.save(anunciante=perfil_do_usuario(self.request.user))
+
+    def perform_destroy(self, instance):
+        try:
+            instance.delete()
+        except ProtectedError:
+            raise serializers.ValidationError({'detail': MENSAGEM_PROTEGIDO})
+
+
+class ServicoViewSet(viewsets.ModelViewSet):
+    serializer_class = ServicoSerializer
+    pagination_class = PaginaPadrao
+    permission_classes = [
+        permissions.IsAuthenticated,
+        PodePublicarServico,
+        DonoOuSomenteLeitura,
+    ]
+
+    def get_queryset(self):
+        perfil = perfil_do_usuario(self.request.user)
+        return Servico.objects.filter(
+            Q(ativo=True) | Q(prestador=perfil)
+        ).select_related('prestador', 'categoria')
+
+    def perform_create(self, serializer):
+        serializer.save(prestador=perfil_do_usuario(self.request.user))
+
+    def perform_destroy(self, instance):
+        try:
+            instance.delete()
+        except ProtectedError:
+            raise serializers.ValidationError({'detail': MENSAGEM_PROTEGIDO})
