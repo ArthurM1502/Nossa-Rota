@@ -1,4 +1,5 @@
 from django.db.models import ProtectedError, Q
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import permissions, serializers, viewsets
 
 from common.pagination import PaginaPadrao
@@ -11,6 +12,7 @@ from common.permissions import (
 
 from .models import Anuncio, Servico
 from .serializers import AnuncioSerializer, ServicoSerializer
+from .filters import AnuncioFilter, ServicoFilter
 
 MENSAGEM_PROTEGIDO = (
     'Este item tem pedidos em andamento e não pode ser apagado. '
@@ -26,6 +28,8 @@ class AnuncioViewSet(viewsets.ModelViewSet):
         PodePublicarAnuncio,
         DonoOuSomenteLeitura,
     ]
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = AnuncioFilter     # no ServicoViewSet, ServicoFilter
 
     def get_queryset(self):
         perfil = perfil_do_usuario(self.request.user)
@@ -53,6 +57,8 @@ class ServicoViewSet(viewsets.ModelViewSet):
         PodePublicarServico,
         DonoOuSomenteLeitura,
     ]
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = ServicoFilter     # no ServicoViewSet, ServicoFilter
 
     def get_queryset(self):
         perfil = perfil_do_usuario(self.request.user)

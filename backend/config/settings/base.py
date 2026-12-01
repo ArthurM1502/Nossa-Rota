@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'apps.conexoes',
     'apps.catalogo',
     'rest_framework',
+    'django_filters',
 ]
 
 MIDDLEWARE = [
