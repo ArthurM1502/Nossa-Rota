@@ -81,3 +81,20 @@ Os documentos do projeto ficam na pasta [`docs/`](./docs):
 ## Status
 
 Projeto acadêmico em desenvolvimento. Os models do back end estão prontos; seguem serializers, views, autenticação, permissões, busca e integração com o Front End.
+
+
+## Como rodar (Windows)
+
+```bash
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements/dev.txt
+copy .env.example .env
+cd backend
+python manage.py migrate
+python manage.py loaddata cidades categorias unidades modalidades_entrega etapas
+python manage.py runserver
+```
+
+Abra http://127.0.0.1:8000/ (telas) e http://127.0.0.1:8000/api/cidades/ (API). Antes, troque a SECRET_KEY no .env.
+O Front-end fica em `frontend/` e, com DEBUG=True, é entregue pelo próprio Django.

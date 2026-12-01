@@ -24,7 +24,7 @@ class AnuncioViewSet(viewsets.ModelViewSet):
     serializer_class = AnuncioSerializer
     pagination_class = PaginaPadrao
     permission_classes = [
-        permissions.IsAuthenticated,
+        permissions.IsAuthenticatedOrReadOnly,
         PodePublicarAnuncio,
         DonoOuSomenteLeitura,
     ]
@@ -33,9 +33,12 @@ class AnuncioViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         perfil = perfil_do_usuario(self.request.user)
+        filtro = Q(ativo=True)
+        if perfil is not None:
+            filtro |= Q(anunciante=perfil)
         return (
-            Anuncio.objects.filter(Q(ativo=True) | Q(anunciante=perfil))
-            .select_related('anunciante', 'categoria', 'unidade')
+            Anuncio.objects.filter(filtro)
+            .select_related('anunciante__cidade', 'categoria', 'unidade')
             .prefetch_related('modalidades_entrega')
         )
 
@@ -53,7 +56,7 @@ class ServicoViewSet(viewsets.ModelViewSet):
     serializer_class = ServicoSerializer
     pagination_class = PaginaPadrao
     permission_classes = [
-        permissions.IsAuthenticated,
+        permissions.IsAuthenticatedOrReadOnly,
         PodePublicarServico,
         DonoOuSomenteLeitura,
     ]
@@ -62,9 +65,12 @@ class ServicoViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         perfil = perfil_do_usuario(self.request.user)
-        return Servico.objects.filter(
-            Q(ativo=True) | Q(prestador=perfil)
-        ).select_related('prestador', 'categoria')
+        filtro = Q(ativo=True)
+        if perfil is not None:
+            filtro |= Q(prestador=perfil)
+        return Servico.objects.filter(filtro).select_related(
+            'prestador__cidade', 'categoria'
+        )
 
     def perform_create(self, serializer):
         serializer.save(prestador=perfil_do_usuario(self.request.user))

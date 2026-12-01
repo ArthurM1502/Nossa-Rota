@@ -12,6 +12,8 @@ PUBLICAM_SERVICOS = {'faccao'}
 
 
 def perfil_do_usuario(usuario):
+    if not getattr(usuario, 'is_authenticated', False):
+        return None
     try:
         return usuario.perfil
     except ObjectDoesNotExist:

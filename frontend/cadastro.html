@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Nossa Rota: materiais, serviços e sobras para quem produz no Agreste Têxtil."><title>Criar conta | Nossa Rota</title><link rel="stylesheet" href="styles.css"></head>
+<body><a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<div class="topbar">FEITO PARA QUEM PRODUZ NO AGRESTE <span>Caruaru · Toritama · Santa Cruz do Capibaribe</span></div>
+<header class="header"><a class="brand" href="index.html" aria-label="Nossa Rota — página inicial"><img src="assets/logo-nossa-rota.png" width="1121" height="445" alt="Nossa Rota"></a><nav aria-label="Navegação principal"><a href="resultados.html" >Explorar</a><a href="comparar.html" >Comparar</a><a href="conexoes.html" >Conexões</a><a href="cadastro.html" aria-current=page>Minha conta</a></nav><a class="button small" href="anunciar.html">+ Criar anúncio</a></header>
+<main id="conteudo"><section class="page-heading"><p class="eyebrow">NOSSA ROTA / 03 · MINHA CONTA</p><h1>Faça parte da rota.</h1><p>Acesse sua conta ou crie um cadastro para participar da rede.</p></section>
+<section class="account-choice" aria-label="Opções de Minha conta"><a class="account-choice-card" href="login.html"><span>Já tenho conta</span><h2>Entrar</h2><p>Acesse com seu e-mail e senha.</p></a><a class="account-choice-card" href="#formulario-cadastro"><span>Ainda não tenho conta</span><h2>Criar conta</h2><p>Cadastre-se para participar da Nossa Rota.</p></a></section>
+<div class="signup-layout" id="formulario-cadastro"><aside class="signup-story"><p class="eyebrow">UM POLO. MUITAS CONEXÕES.</p><h2>Seu próximo parceiro pode estar mais perto do que você imagina.</h2><p>Encontre o que precisa.<br>Divulgue seus materiais.<br>Conecte seu serviço.</p><div class="story-bottom">Compradores · Fornecedores<br>Produtores · Prestadores de serviço</div></aside><section class="panel"><h2>Criar minha conta</h2><p class="hint">Campos com * são obrigatórios.</p><form id="signup-form"><div class="form-grid"><label for="nome">Nome completo *<input id="nome" name="nome" type="text" required placeholder="" autocomplete="name"></label><label for="email">E-mail *<input id="email" name="email" type="email" required placeholder="" autocomplete="email"></label><label for="empresa">Nome da empresa / negócio<input id="empresa" name="empresa" type="text" placeholder="" ></label><label for="perfil">Perfil principal *<select id="perfil" name="perfil" required><option value="">Selecione</option><option>Comprador</option><option>Fornecedor</option><option>Produtor / confeccionista</option><option>Prestador de serviço</option></select></label><label for="cidade">Cidade *<select id="cidade" name="cidade" required><option value="">Selecione</option><option>Caruaru</option><option>Toritama</option><option>Santa Cruz do Capibaribe</option></select></label><label for="telefone">Contato comercial *<input id="telefone" name="telefone" type="tel" required placeholder="(81) 99999-9999" autocomplete="tel"></label><label for="senha">Senha *<span class="password-field"><input id="senha" name="senha" type="password" required placeholder="" minlength="8" autocomplete="new-password"><button type="button" class="password-toggle" data-target="senha" aria-label="Mostrar senha">Mostrar</button></span></label><label for="cnpj">CNPJ, se houver<input id="cnpj" name="cnpj" type="text" placeholder="00.000.000/0000-00" ></label></div><p class="hint">CNPJ informado não representa selo de verificação.</p><details class="terms"><summary>Aviso de privacidade</summary><p>Os dados desta conta são armazenados somente neste navegador para funcionamento do protótipo. Não envie informações sensíveis.</p></details><label class="check-option"><input type="checkbox" required name="termos"><span>Li o aviso de privacidade.</span></label><p id="signup-message" class="form-message" role="alert"></p><button type="submit" class="button full">Criar conta</button></form></section></div></main>
+<footer><div><a href="index.html" class="footer-brand">NOSSA ROTA<span>Materiais, serviços e oportunidades conectados.</span></a><p>Projeto Integrador · SENAC Pernambuco · ADS 2026.2</p></div><p class="demo-note">Protótipo de interface em HTML e CSS.<br>Ofertas, empresas e contatos são fictícios.</p></footer><script src="auth.js"></script><script>
+if (NossaRotaAuth.currentUser()) window.location.replace("conta.html");
+NossaRotaAuth.setupPasswordToggles();
+document.getElementById("signup-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const message = document.getElementById("signup-message");
+  const form = new FormData(event.currentTarget);
+  try {
+    await NossaRotaAuth.register({
+      nome: form.get("nome"),
+      email: form.get("email"),
+      empresa: form.get("empresa") || "",
+      perfil: form.get("perfil"),
+      cidade: form.get("cidade"),
+      telefone: form.get("telefone"),
+      password: form.get("senha"),
+      cnpj: form.get("cnpj") || ""
+    });
+    window.location.href = "conta.html";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+});
+</script></body></html>

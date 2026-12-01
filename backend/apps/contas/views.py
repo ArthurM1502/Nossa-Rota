@@ -1,9 +1,10 @@
 from django.shortcuts import get_object_or_404
 
 from rest_framework import generics, permissions
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import Perfil
-from .serializers import CadastroSerializer, PerfilSerializer
+from .serializers import CadastroSerializer, LoginEmailSerializer, PerfilSerializer
 
 
 class CadastroView(generics.CreateAPIView):
@@ -20,3 +21,7 @@ class PerfilView(generics.RetrieveUpdateAPIView):
             Perfil,
             usuario=self.request.user,
         )
+
+
+class LoginView(TokenObtainPairView):
+    serializer_class = LoginEmailSerializer

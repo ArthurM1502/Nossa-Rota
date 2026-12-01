@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Minha conta | Nossa Rota</title><link rel="stylesheet" href="styles.css"></head>
+<body><a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<div class="topbar">FEITO PARA QUEM PRODUZ NO AGRESTE <span>Caruaru · Toritama · Santa Cruz do Capibaribe</span></div>
+<header class="header"><a class="brand" href="index.html" aria-label="Nossa Rota — página inicial"><img src="assets/logo-nossa-rota.png" width="1121" height="445" alt="Nossa Rota"></a><nav aria-label="Navegação principal"><a href="resultados.html">Explorar</a><a href="comparar.html">Comparar</a><a href="conexoes.html">Conexões</a><a href="conta.html" aria-current="page">Minha conta</a></nav><a class="button small" href="anunciar.html">+ Criar anúncio</a></header>
+<main id="conteudo"><section class="page-heading"><p class="eyebrow">NOSSA ROTA / MINHA CONTA</p><h1 id="account-name">Minha área</h1><p>Dados cadastrados da sua conta.</p></section><section class="panel account-panel"><div class="panel-heading"><h2>Dados pessoais e comerciais</h2><button id="logout-button" type="button" class="button secondary">Sair da conta</button></div><dl class="account-data"><div><dt>Nome</dt><dd id="data-nome"></dd></div><div><dt>E-mail</dt><dd id="data-email"></dd></div><div><dt>Empresa / negócio</dt><dd id="data-empresa"></dd></div><div><dt>Perfil</dt><dd id="data-perfil"></dd></div><div><dt>Cidade</dt><dd id="data-cidade"></dd></div><div><dt>Contato</dt><dd id="data-telefone"></dd></div><div><dt>CNPJ</dt><dd id="data-cnpj"></dd></div></dl></section></main>
+<footer><div><a href="index.html" class="footer-brand">NOSSA ROTA<span>Materiais, serviços e oportunidades conectados.</span></a><p>Projeto Integrador · SENAC Pernambuco · ADS 2026.2</p></div><p class="demo-note">Protótipo de interface em HTML e CSS.<br>Ofertas, empresas e contatos são fictícios.</p></footer>
+<script src="auth.js"></script><script>
+const account = NossaRotaAuth.currentUser();
+if (!account) window.location.replace("cadastro.html");
+else {
+  document.getElementById("account-name").textContent = "Olá, " + account.nome;
+  const fields = { nome:"data-nome", email:"data-email", empresa:"data-empresa", perfil:"data-perfil", cidade:"data-cidade", telefone:"data-telefone", cnpj:"data-cnpj" };
+  Object.entries(fields).forEach(([key, id]) => {
+    document.getElementById(id).textContent = account[key] || "Não informado";
+  });
+}
+document.getElementById("logout-button").addEventListener("click", () => {
+  NossaRotaAuth.logout();
+  window.location.href = "cadastro.html";
+});
+</script></body></html>
