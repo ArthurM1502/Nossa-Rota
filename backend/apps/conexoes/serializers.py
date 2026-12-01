@@ -1,54 +1,35 @@
 from rest_framework import serializers
+
+from common.permissions import perfil_do_usuario
+
 from .models import Conexao
-from .services import criar_conexao
 
 
 class ConexaoSerializer(serializers.ModelSerializer):
-    interessado_nome = serializers.CharField(source='interessado.nome_exibicao', read_only=True)
-    alvo_titulo = serializers.SerializerMethodField()
-    alvo_tipo = serializers.SerializerMethodField()
-    destinatario_id = serializers.SerializerMethodField()
-    destinatario_nome = serializers.SerializerMethodField()
+    contato = serializers.SerializerMethodField()
 
     class Meta:
         model = Conexao
-        fields = [
-            'id',
-            'interessado',
-            'interessado_nome',
-            'destinatario_id',
-            'destinatario_nome',
-            'anuncio',
-            'servico',
-            'alvo_tipo',
-            'alvo_titulo',
-            'mensagem',
-            'criado_em',
-        ]
+        fields = ['id', 'interessado', 'anuncio', 'servico', 'mensagem', 'contato', 'criado_em']
         read_only_fields = ['id', 'interessado', 'criado_em']
 
-    def get_alvo_tipo(self, obj):
-        return 'anuncio' if obj.anuncio_id else 'servico'
-
-    def get_alvo_titulo(self, obj):
-        alvo = obj.anuncio or obj.servico
-        return str(alvo) if alvo else None
-
-    def get_destinatario_id(self, obj):
-        dono = obj.anuncio.anunciante if obj.anuncio else obj.servico.prestador
-        return dono.id
-
-    def get_destinatario_nome(self, obj):
-        dono = obj.anuncio.anunciante if obj.anuncio else obj.servico.prestador
-        return dono.nome_exibicao
+    def get_contato(self, conexao):
+        """Dados da outra parte da conexão."""
+        perfil = perfil_do_usuario(self.context['request'].user)
+        alvo = conexao.anuncio or conexao.servico
+        dono = getattr(alvo, 'anunciante', None) or alvo.prestador
+        outro = conexao.interessado if perfil == dono else dono
+        return {'nome_exibicao': outro.nome_exibicao, 'telefone': outro.telefone}
 
     def validate(self, attrs):
         anuncio = attrs.get('anuncio')
         servico = attrs.get('servico')
-        if bool(anuncio) == bool(servico):
-            raise serializers.ValidationError('Informe exatamente um alvo: anúncio ou serviço.')
+        if (anuncio is None) == (servico is None):
+            raise serializers.ValidationError('Informe um anúncio ou um serviço, e não os dois.')
+        alvo = anuncio or servico
+        if not alvo.ativo:
+            raise serializers.ValidationError('Este item não está mais disponível.')
+        dono = getattr(alvo, 'anunciante', None) or alvo.prestador
+        if dono == perfil_do_usuario(self.context['request'].user):
+            raise serializers.ValidationError('Você não pode abrir conexão com o seu próprio item.')
         return attrs
-
-    def create(self, validated_data):
-        perfil = self.context['request'].user.perfil
-        return criar_conexao(interessado=perfil, **validated_data)

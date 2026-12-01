@@ -1,8 +1,8 @@
-from django.urls import include, path
-from rest_framework.routers import DefaultRouter
+from rest_framework.routers import SimpleRouter
+
 from .views import ConexaoViewSet
 
-router = DefaultRouter()
-router.register('', ConexaoViewSet, basename='conexao')
+router = SimpleRouter()
+router.register('conexoes', ConexaoViewSet, basename='conexao')
 
-urlpatterns = [path('', include(router.urls)),]
+urlpatterns = router.urls

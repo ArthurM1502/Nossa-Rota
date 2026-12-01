@@ -53,3 +53,23 @@ class DonoOuSomenteLeitura(permissions.BasePermission):
         dono_id = getattr(obj, 'anunciante_id', None) or getattr(obj, 'prestador_id', None)
         perfil = perfil_do_usuario(request.user)
         return perfil is not None and dono_id == perfil.id
+
+
+class SomenteInteressadoApaga(permissions.BasePermission):
+    message = 'Só quem abriu a conexão pode apagá-la.'
+
+    def has_object_permission(self, request, view, obj):
+        if request.method != 'DELETE':
+            return True
+        perfil = perfil_do_usuario(request.user)
+        return perfil is not None and obj.interessado_id == perfil.id
+
+
+class PodeCriarPedido(permissions.BasePermission):
+    message = 'Só perfis do tipo empresa criam pedidos.'
+
+    def has_permission(self, request, view):
+        if getattr(view, 'action', None) != 'create':
+            return True
+        perfil = perfil_do_usuario(request.user)
+        return perfil is not None and perfil.tipo == 'empresa'
