@@ -1,11 +1,9 @@
-from django.urls import include, path
-from rest_framework.routers import DefaultRouter
+from rest_framework.routers import SimpleRouter
+
 from .views import EtapaViewSet, PedidoViewSet
 
-router = DefaultRouter()
+router = SimpleRouter()
 router.register('etapas', EtapaViewSet, basename='etapa')
-router.register('', PedidoViewSet, basename='pedido')
+router.register('pedidos', PedidoViewSet, basename='pedido')
 
-urlpatterns = [
-    path('', include(router.urls)),
-]
+urlpatterns = router.urls
