@@ -98,3 +98,5 @@ python manage.py runserver
 
 Abra http://127.0.0.1:8000/ (telas) e http://127.0.0.1:8000/api/cidades/ (API). Antes, troque a SECRET_KEY no .env.
 O Front-end fica em `frontend/` e, com DEBUG=True, é entregue pelo próprio Django.
+
+Link do figma para protótipo rápido: https://www.figma.com/design/FChzlXdKRctZglyd0cR6Qi/Prot%C3%B3tipo-PI?node-id=0-1&t=ZVDWMSYfvKNzEwVL-1
